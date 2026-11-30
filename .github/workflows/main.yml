@@ -57,8 +57,7 @@ jobs:
           TEST_VERSIONS: ${{ vars.LUCEE_TEST_VERSIONS_7 }}
           # this extension works with Lucee 7.0.0.395 or newer (luceeCoreVersion in pom.xml), 9.0 is where the core has no COM anymore
           FALLBACK_LINES: "7.0 7.1 8.0"
-          # 9.0 is where the core has no COM anymore, add it here ("9.0") as soon as the update provider serves 9.0 builds
-          # (update.lucee.org/rest/update/provider/latest/9.0/all/light answers 404 for now)
+          # 9.0 is where the core has no COM anymore; add it here ("9.0") once 9.0 builds are published to Maven
           REQUIRED_LINES: ""
         run: |
           set -euo pipefail
@@ -75,7 +74,7 @@ jobs:
               MATRIX=$(echo "$MATRIX" | jq -c --arg l "$LINE" '. + [{version: ($l + "/all/light"), query: ($l + "/all/light")}]')
             fi
           done
-          # also test the oldest supported core, luceeCoreVersion from pom.xml (Lucee jar from the CDN)
+          # also test the oldest supported core, luceeCoreVersion from pom.xml (Lucee jar from Maven)
           MIN_VERSION=$(mvn -B help:evaluate -Dexpression=luceeCoreVersion -q -DforceStdout | tr -d '\r')
           if ! [[ "$MIN_VERSION" =~ ^[0-9]+(\.[0-9]+){3}(-[A-Z]+)?$ ]]; then
             echo "::error::[${MIN_VERSION}] is not a valid luceeCoreVersion"
